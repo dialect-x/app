@@ -1,0 +1,14 @@
+(import std/array)
+(import std/cli)
+
+(fn/private scale [(factor f64/T) (values (array/T f64/T))] unit/T
+  (array/for-each values (lambda [n] (cli/println (f64/* factor n)))))
+
+; Applies one multiplier to several decimal values.
+; Scales each value by the supplied factor or halves it by default.
+(fn main [] unit/T
+  (cli/parse-as "scale" "Multiply each value by a factor."
+    (cli/combine
+      (cli/decimal-or "factor" (f64/literal 0.5) "f" :help "Multiplier.")
+      (cli/decimals "value" "v" :required true :help "Number to scale.")
+      scale)))

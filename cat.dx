@@ -1,0 +1,15 @@
+(import std/cli)
+(import std/result)
+
+(fn/private copy [(_ unit/T) (bytes byte-array/T)] (result/T unit/T i32/T)
+  (do (cli/write-bytes bytes) (variant result/T Ok ())))
+
+; Streams a file through a pipeline.
+; Copies chunks from the supplied path to standard output.
+(fn main [] unit/T
+  (match (cli/args)
+    ((:array path)
+      (match (cli/fold-file path () copy)
+        ((Err e) (cli/exit e))
+        ((Ok _) ())))
+    (_ (cli/exit 2))))

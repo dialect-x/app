@@ -1,0 +1,36 @@
+(import std/array)
+(import std/cli)
+(import std/json)
+(import std/result)
+(import std/text)
+
+(struct/private Payment [(paid bool/T) (cents i32/T)] :derive [json/Decode])
+
+(struct/private Batch [(payments (array/T Payment))] :derive [json/Decode])
+
+(fn/private total [(batch Batch)] i64/T
+  (array/fold (get batch payments) (i64/literal "0")
+    (lambda [sum item]
+      (if (get item paid) (i64/+ sum (i64/from-i32 (get item cents))) sum))))
+
+(fn/private process-line [(previous i64/T) (line text/T)] (result/T i64/T text/T)
+  (let number (i64/+ previous (i64/literal "1"))
+    (match ((json/read-as Batch) line)
+      ((Err (Syntax at)) (raise (text/format "line " number ", column " (+ at 1) ": invalid JSON")))
+      ((Err (Decode error)) (raise (text/format "line " number ", " error)))
+      ((Ok batch) (do (cli/println (total batch)) (variant _ Ok number))))))
+
+; Summarizes payments in JSON batches.
+; Prints the total cents for paid items in each batch.
+(fn main [] unit/T
+  (do
+    (cli/parse-as "json-total" "Sum paid cents in each JSON object's payments array." (cli/empty))
+    (match (cli/fold-stdin-lines (i64/literal "0") process-line)
+      ((Ok _) ())
+      ((Err error)
+        (do
+          (match error
+            ((Consumer message) (cli/eprintln message))
+            ((InvalidUtf8 at) (cli/eprintln (text/format "invalid UTF-8 at byte " at)))
+            ((Io _) (cli/eprintln "could not read stdin")))
+          (cli/exit 1))))))
