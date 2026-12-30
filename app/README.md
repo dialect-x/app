@@ -1,27 +1,8 @@
 # Applications
 
-Use the [installed dX tools](../README.md) on `PATH` and start in the root of this repository.
-
-Run a loose command from the repository root with `dx run app/hello.dx "Hello!"`.
-Use [`dx example extension edit`](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/installation.md#copy-an-example-to-edit) to copy a guest, its tests and a host into a new directory.
-Build the [text extension](extension.dx) with `dx build --module app/extension.dx` and [edit a series of documents](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/wasm.md#edit-several-documents) in one host process.
-Use `dx example limits demo` to [run a client with two providers](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/library.md#try-both-implementations) and try the [source API](limits/span.dx) directly from dX.
-Use `dx example shapes demo` to [pass nested records](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/record-exchange.md) between a dX client and providers written in dX, Rust and WebAssembly text.
-Use `dx example market demo` to [share one price](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/shared-types.md) between interfaces and try a second implementation in Rust.
-Use `dx example shipping demo` to [check the same six quotes](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/typed-errors.md) with dX, WebAssembly and native C providers.
-The [Dusk scene](dusk/harbor.dx) paints an animated harbor as [ordered rectangle batches](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/wit/README.md#frame).
-Build [one offline HTML file](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/host/README.md#offline-scene-player) to play, pause and inspect its frames.
-[Record a ferry voyage](#record-a-ferry-voyage) with two pilots and replay every decision in Wasmtime.
-
-Use [paste](paste.dx) to [join two inputs by line](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/filters.md#join-two-inputs-by-line).
-Use [csv-json](csv-json.dx) to [convert CSV records to JSON Lines](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/filters.md#convert-csv-to-json-lines) or [json-csv](json-csv.dx) to [select columns from JSON Lines](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/filters.md#stream-json-lines-and-csv).
-Pass `--array` to [convert a large JSON array to CSV](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/filters.md#stream-a-json-array-to-csv) as the records arrive.
-[Combine files and stdin](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/filters.md#combine-files-and-stdin) with repeated `--input` options on `csv-json`, `csv-columns`, `json-csv` or `json-patch`.
-Use `--output FILE` to [save one report after success](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/filters.md#save-a-report-after-success) or leave it out to stream rows to stdout.
-Use [json-patch](json-patch.dx) to [edit records before selecting columns](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/filters.md#edit-a-document-or-a-stream-of-records).
-[Preview and apply the same patch to several files](#patch-several-json-files) with `patch-directory`.
-
-Try the [48-hour waiting period](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/package-updates.md#try-a-consumer-waiting-period) when reviewing a Git package update.
+Start at the root of [the application repository](../README.md) with the installed `dx` on your path.
+The commands under `app/` use the bundled libraries and [WASI interfaces](../wit/wasi) offline.
+Use `dx example --list` to find the separate templates supplied by dX.
 
 ## Count lines through WASI
 
@@ -48,7 +29,7 @@ With Wasmtime 48, change the build directory to `app/line-count-p3` and add `-S 
 ## List a directory through WASI
 
 The [WASI 0.3 directory command](list-directory-p3/main.dx) reads batches of entries and sorts them by name.
-Like [the standalone command](list-directory.dx), it marks directories with `/` and symbolic links with `@`.
+The command marks directories with `/` and symbolic links with `@`.
 Grant a directory as `.` and optionally supply a relative path below it.
 
 ```sh
@@ -109,65 +90,23 @@ The `-S http=y` option grants access to the network.
 A failed request, an incomplete body or a status of 400 or higher prints a message to standard error and exits with status 1.
 The command does not follow redirects.
 
-## Record a ferry voyage
-
-[Play in a browser](dusk/play.md) or steer between five lanterns with one of two pilots.
-The [simulation](navigation/voyage.dx) advances at 60 ticks per second and ends after 1,500 ticks.
-To light a lantern, spend 24 consecutive ticks within seven pixels of it at a speed of at most a quarter pixel per tick.
-A last delivery on tick 1,500 counts.
-Use `dx test app/navigation` to check the pilots and simulation without the renderer.
-
-Use a [gliding pilot](dusk/wasm.dx) or a [braking pilot](dusk/brake.dx) to record a trip.
-Both implement the same [WIT interface](dusk/wit/lib.wit).
-The pilot sees only the position, speed and destination in sixteenths of a pixel.
-It returns −1 for left, 0 to coast or 1 for right.
-The boat rejects any other decision without changing state.
-
-Run the following in Bash from the repository root with Wasmtime and `wasm-tools`.
-Use trusted modules.
-The fuel and memory limits apply to the entire run, including the command that produces the recording.
-
-```sh
-(
-  set -eu
-  work=$(mktemp -d)
-  trap 'rm -r -- "$work"' EXIT
-  dx deps --workspace . --wit --target glide --check-contract --adapters app/dusk
-  dx build --workspace . --module app/dusk/ferry.dx -o "$work/ferry.wasm"
-  dx build --workspace . --module app/dusk/adapter.dx -o "$work/glide.wasm"
-  dx build --workspace . --module app/dusk/brake.dx -o "$work/brake.wasm"
-  dx build --workspace . app/dusk/record.dx -o "$work/record.wasm"
-  dx build --workspace . app/dusk/replay.dx -o "$work/replay.wasm"
-  cd "$work"
-  run=(wasmtime run -W gc=y,function-references=y,tail-call=y,fuel=50000000,max-memory-size=4194304)
-  for pilot in glide brake; do
-    "${run[@]}" --preload ferry=ferry.wasm --preload "pilot=$pilot.wasm" record.wasm > "$pilot.txt"
-    "${run[@]}" --preload ferry=ferry.wasm replay.wasm < "$pilot.txt" > "$pilot.log"
-    tail -n 1 "$pilot.log"
-  done
-)
-```
-
-The [recording](dusk/record.dx) contains one character per tick.
-The [replay command](dusk/replay.dx) takes `L`, `.` and `R` with an optional final LF or CRLF.
-It needs only the ferry module.
-It writes the initial state and one row per accepted tick.
-Each row gives the tick, position, velocity, lit lanterns, consecutive docking ticks, target and status.
-Status 0 means sailing, 1 means complete and 2 means out of time.
-An invalid character or a tick after the voyage ends rejects the recording without printing a partial trace.
-
-The first boat glides into port at `625 2944 0 5 0 0 1`.
-The second arrives four ticks later at `629 3076 0 5 0 0 1`.
-From a [compiler checkout](https://github.com/dialect-x/dx), run `tests/commands.sh dusk` to check both component builds, a missed deadline, a rejected decision and a pilot that never returns.
-
 ## Inspect a synthetic price chart
 
-The [chart](chart/scene.dx) uses the same scene interface as Dusk.
+The [chart](chart/scene.dx) uses the [scene interface](../vendor/frame/wit/lib.wit) from Frame.
 It combines 233 [synthetic one-minute observations](chart/sample.dx) into five-minute candles.
 The time grid spans 09:30 through 13:30 UTC, excluding the end time.
 Drag the slider to inspect one interval while keeping the full session visible.
 
-Choose a new path for the offline page and run these commands from the checkout root.
+To inspect a frame with dX v0.36.0 and Wasmtime, run these commands from the repository root.
+
+```sh
+work=$(mktemp -d)
+(cd app/chart && dx build --workspace ../.. --target chart -o "$work/chart.wasm")
+wasmtime run -W gc=y,function-references=y,tail-call=y --invoke 'render(1, 1, 0)' "$work/chart.wasm"
+```
+
+The one-pixel frame has a single fill with RGBA value `4280292365`.
+For the interactive version, use a compiler with `frame` in `dx example --list` and choose a new path for the offline page.
 
 ```sh
 (
@@ -175,7 +114,9 @@ Choose a new path for the offline page and run these commands from the checkout 
   work=$(mktemp -d)
   trap 'rm -r -- "$work"' EXIT
   dx build --workspace . --module app/chart/scene.dx -o "$work/chart.wasm"
-  dx run --read-dir host/gpu host/gpu/web/page.dx --ticks 48 --rate 3 < "$work/chart.wasm" > chart.html
+  dx example frame "$work/player"
+  gpu=$work/player/host/gpu
+  dx run --read-dir "$gpu" "$gpu/web/page.dx" --ticks 48 --rate 3 < "$work/chart.wasm" > chart.html
 )
 ```
 
@@ -188,7 +129,7 @@ Tick 17 selects the missing 10:55 interval.
 Tick 47 selects the amber candle with only three observed minutes.
 The slider measures playback time and the chart header shows the selected interval's start time.
 
-For a native snapshot, follow the [GPU renderer instructions](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/host/README.md#rendering-a-frame) with `app/chart` and target `chart`.
+The [component check](../tests/project.sh) also verifies the single-pixel result through Wasmtime.
 Run `dx test --workspace . app/chart/sample.dx app/chart/plot.dx app/chart/view.dx` for the dX checks.
 
 ## Plan a batch before launching jobs
@@ -303,7 +244,7 @@ The adapter passes a fresh clock reading to `charge` before each paced attempt o
 The result carries the delay and any stops due at that instant.
 The host maps worker handles to abort controllers and delivers each stop request once.
 The module imports no host functions.
-From a compiler checkout, run `tests/commands.sh supervise` to exercise the real timer and deterministic callback schedules.
+Run `node tests/supervise.mjs` to exercise the real timer and deterministic callback schedules.
 
 ### Pace launches and retries
 
@@ -360,81 +301,6 @@ A stop request clears outstanding waits and prevents another launch.
 
 If no retry fits before the deadline, the job fails with its last error.
 If time has already expired when the worker reports back, the timeout wins.
-
-## Relay file changes to local workers
-
-The [change feed](change-feed.dx) lets a file watcher notify a linter and a test runner over loopback HTTP.
-Use the [dX client](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/rpc.md#relay-file-changes-to-local-workers) to read a delivery as JSON and acknowledge it by ID or follow the HTTP examples below.
-Use [check-change](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/docs/guide/rpc.md#run-a-check-before-acknowledging) to run a fixed command and keep a failing test queued while you edit it.
-Each worker starts with its own one-slot [subscription](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/.claude/skills/dx/references/standard-library/channels.md#broadcasting-events).
-Use it with trusted local clients because anyone who can reach the port can read, acknowledge or cancel either subscription.
-
-```sh
-dx run --allow-listen 127.0.0.1:9000 app/change-feed.dx 9000 --count 8 --timeout 30000
-```
-
-Once the server prints `listening on 127.0.0.1:9000`, run these eight requests in another terminal.
-
-```sh
-feed_url=http://127.0.0.1:9000
-change_feed_request() {
-  curl --silent --show-error --noproxy '*' --include --write-out '\n' "$@"
-}
-change_feed_request --data-raw src/first.dx "$feed_url/changes"
-change_feed_request "$feed_url/lint"
-change_feed_request --request POST --header 'Change-Id: /lint/1' "$feed_url/lint"
-change_feed_request --data-raw src/second.dx "$feed_url/changes"
-change_feed_request "$feed_url/test"
-change_feed_request --request DELETE --header 'Change-Id: /test/1' "$feed_url/test"
-change_feed_request --data-raw src/second.dx "$feed_url/changes"
-change_feed_request "$feed_url/lint"
-```
-
-The first publication returns 202 and the linter reads `src/first.dx`.
-It acknowledges the change by sending the `Change-Id` header from that response.
-The second publication returns 503 with `Change-Blocked-By: /test` because the test worker has yet to acknowledge the first change.
-The test worker reads its pending change and cancels its subscription with that delivery’s identifier.
-The watcher retries and the linter reads `src/second.dx`.
-The server exits after the eighth request.
-
-| Request | Result |
-| --- | --- |
-| `POST /changes` | 202 queues the label for every active worker while 503 rejects it for all if any queue is full or no workers are active. |
-| `GET /lint` or `GET /test` | 200 returns the pending label and its `Change-Id`, 204 means empty and 404 means canceled. |
-| `POST /lint` or `POST /test` | 204 removes the delivery matching `Change-Id`, 409 means no match and 404 means canceled. |
-| `DELETE /lint` or `DELETE /test` with `Change-Id` | 204 cancels the subscription holding that delivery, 409 means no match and 404 means canceled. |
-| `DELETE /lint` or `DELETE /test` without `Change-Id` | 204 cancels the current subscription unconditionally, including its queued label, or leaves it absent. |
-| `PUT /lint` or `PUT /test` | 204 joins for future changes or preserves the current subscription and its backlog. |
-
-Send a nonempty UTF-8 label of at most 1,024 bytes to `/changes` and leave worker request bodies empty.
-The server never opens or resolves a path.
-The publisher owns retries after a 503 response.
-
-A 503 caused by full queues lists the affected routes in one `Change-Blocked-By` header.
-The only values are `/lint`, `/test` and `/lint, /test` in that fixed order.
-The header contains no label or delivery identifier.
-A 503 with no subscribers or an exhausted delivery counter omits the header.
-The list describes the failed attempt and can become stale.
-A supervisor considering cancellation should first inspect the worker with GET and decide whether to cancel that delivery using its current `Change-Id`.
-
-A worker can repeat a GET after a lost reply.
-The same label and identifier stay queued until acknowledgement or cancellation.
-Send the `Change-Id` back to the same endpoint with POST to acknowledge the label or DELETE to leave instead.
-For active subscriptions, an empty or repeated header returns 400 and POST requires the header.
-A stale identifier cannot discard a newer delivery.
-Identifiers are local to the running feed and can repeat after a restart.
-
-If the reply to a DELETE with `Change-Id` is lost, retry with the same identifier.
-A canceled worker returns 404 and a rejoined worker returns 409, even with an empty queue or a repeated label.
-Reserve DELETE without `Change-Id` for a supervisor that intends to remove whichever subscription is current.
-
-An incomplete request leaves the queues unchanged.
-A complete request commits before the server sends its reply.
-If a worker loses an acknowledgement reply, it can retry with the same identifier or poll again.
-If the publisher loses its reply, retrying can duplicate a change.
-
-The [request handler](shared/change-feed.dx) needs no host imports.
-Run `dx test app/change-feed.test.dx` without a socket grant or use `tests/commands.sh --native listener` in a compiler checkout for the loopback exchange.
 
 ## Patch several JSON files
 
@@ -580,12 +446,6 @@ printf '    (fn answer [] i32/T\n      42)\n' | dx run app/reindent.dx --prefix 
 >   42)
 ```
 
-## Motion
-
-The [motion module](motion/motion.dx) models a point bouncing between two walls.
-Its [manifest](motion/lib.dx) declares the component target and WIT directory.
-Follow the [component walkthrough](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/wit/README.md#motion) to call it through a versioned WebAssembly interface.
-
 ## Outline
 
 The [outline command](outline/main.dx) lists the line number and name of each public declaration in a dX source file.
@@ -596,24 +456,11 @@ Start at the application repository root.
 dx deps --workspace . app/outline
 cd app/outline
 dx check --workspace ../.. --target outline
-dx run --workspace ../.. --target outline < ../navigation/voyage.dx
+dx run --workspace ../.. --target outline < ../chart/plot.dx
 ```
 
 The compiler needs the shared workspace to follow the package dependency.
 The running command only reads standard input.
-
-## Viewport
-
-The [widget](viewport/widget.dx) centers a rectangle using a width supplied by its host.
-The [viewport package](viewport/lib.dx) contains its own [WIT files](viewport/wit).
-It offers two [package-owned provider implementations](viewport/host) for the same interface.
-Use [the build and runtime walkthrough](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/host/README.md#viewport) to try both providers and the explicit host grant.
-
-## Label
-
-The [label component](label/label.dx) counts Unicode scalars, checks a prefix and returns the first scalar as text.
-Its `inspect` export accepts arbitrary bytes and reports the offset of malformed UTF-8.
-The [walkthrough](https://github.com/dialect-x/dx/blob/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/wit/README.md#label) shows how to pass UTF-8 in both directions through a single memory page.
 
 ## Replay
 

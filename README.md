@@ -1,77 +1,67 @@
 # dX applications
 
-Run a command, inspect a reusable component or play a game from source.
-Start with [dX v0.36.0](https://github.com/dialect-x/dx/releases/tag/v0.36.0) and Wasmtime 48 on your `PATH`.
+Run these programs from the repository root with [dX v0.36.0](https://github.com/dialect-x/dx/releases/tag/v0.36.0) or later and Wasmtime 48 on your `PATH`.
 The [installation guide](https://github.com/dialect-x/dx/blob/main/docs/guide/installation.md) covers Linux and Apple Silicon macOS.
-Run the examples from the root of this repository.
+The sources, [five libraries](pins/lib.dx) and [WASI interfaces](wit/wasi) work offline without a compiler checkout.
 
 ```sh
-dx run app/hello.dx "Hello from the harbor"
-printf 'id,name\n1,Ferry\n' | dx run app/csv-json.dx -o -
-dx test app/navigation
+printf '%s\n' '{"ship":"Merlin"}' | dx run app/json-field.dx ship
+dx run app/batch-plan.dx --limit 2 --budget 30 10 100 100 1
+(cd app/replay && dx run --workspace ../.. --target replay --ticks 256)
 ```
 
-The programs use [five pinned libraries](pins/lib.dx) from the [package collection](https://github.com/dialect-x/pkg).
-The [source copies](vendor) and [shared interfaces](wit) let you run the examples offline with the installed tools.
+The first command prints `"Merlin"`.
+The planner stops two jobs at the deadline and leaves one queued.
+The replay prints `(replay (ticks "256") (checksum "1696810863"))`.
 
 ## Choose a starting point
 
 | Try | Start here | What to change |
 | --- | --- | --- |
-| Play a game | [Dusk Ferry](app/dusk/play.md) | Steer by hand or replace a [pilot](app/navigation/pilot.dx) and replay the same trip in a browser and Wasmtime. |
-| Transform files | [Patch a directory](app/README.md#patch-several-json-files) | Check every change before committing the output. |
-| Coordinate local workers | [Change feed](app/README.md#relay-file-changes-to-local-workers) | Acknowledge a delivery or retry it after a failure. |
-| Compare two implementations | [Delivery prices](app/shipping/lib.dx) | Call dX, C or WebAssembly through a [shared interface](app/shipping/wit/lib.wit). |
-| Inspect a project | [Outline](app/README.md#outline) | List the public declarations in a module. |
-| Build a WASI command | [Line counter](app/README.md#count-lines-through-wasi) | Select a WASI version and run it on files or standard input. |
-| Draw a chart | [Candle chart](app/README.md#inspect-a-synthetic-price-chart) | Change the source observations and inspect the rendered frames. |
+| Transform files | [Patch a directory](app/README.md#patch-several-json-files) | Preview changes before writing files. |
+| Plan a batch | [Supervisor](app/README.md#supervise-asynchronous-jobs) | Change the launch rate, deadline and retry policy. |
+| Inspect a project | [Outline](app/README.md#outline) | List public declarations in your own module. |
+| Draw a chart | [Candles](app/README.md#inspect-a-synthetic-price-chart) | Change source observations and render frames. |
+| Compare WASI versions | [Line counter](app/README.md#count-lines-through-wasi) | Count bytes from streams or files through either command interface. |
+| Exchange HTTP messages | [Echo](app/README.md#serve-http-through-wasi) and [Fetch](app/README.md#fetch-a-url-through-wasi) | Send a request to a local server. |
 
 The [application guide](app/README.md) includes build commands, input formats and expected results.
-Component builds also need [wasm-tools](https://github.com/bytecodealliance/wasm-tools).
-Use the [native build tools](https://github.com/dialect-x/dx/blob/main/docs/guide/scripts.md#native-build-tools) for file grants or network services.
+Build components with [wasm-tools](https://github.com/bytecodealliance/wasm-tools).
+Use [native build tools](https://github.com/dialect-x/dx/blob/main/docs/guide/scripts.md#native-build-tools) for file grants when running dX source directly.
+The [compiler](https://github.com/dialect-x/dx) maintains its built-in commands, test fixtures and the offline templates listed by `dx example --list`.
 
 ## Check a change
 
 ```sh
 dx fmt --check .
 dx test
-dx test --workspace . app/chart/sample.dx app/chart/plot.dx app/chart/view.dx app/dusk/harbor.dx app/dusk/waterfront.dx
-dx deps --workspace . --wit --target glide --check-contract --adapters app/dusk
+dx test --workspace . app/chart/sample.dx app/chart/plot.dx app/chart/view.dx
+bash tests/project.sh
 ```
 
-Use `dx select '(inside (file "lib.dx") (form target))' app` to find build targets.
-Run a named target from its directory and give it the repository root as its workspace.
-
-```sh
-(cd app/replay && dx run --workspace ../.. --target replay --ticks 256)
-```
-
-The simulation prints `(replay (ticks "256") (checksum "1696810863"))`.
+Run a host check independently with `bash tests/line-count.sh` or `bash tests/json-directory.sh`.
+The [full check](tests/check.sh) runs with `bash tests/check.sh` and also needs Python 3 for independent comparisons and Node.js 26 for the [supervisor host](app/supervise.mjs).
+The HTTP checks use loopback.
+Use `dx select '(inside (file "lib.dx") (form target))' app` to find named targets.
 
 ## Check affected applications
 
-Use the repository root to include both application libraries and their dependencies.
-The same registry commands work here and in the package collection.
+Use the registry commands from the repository root to include the application libraries and their dependencies.
 
 ```sh
 dx deps --registry --affected vendor/frame .
-dx deps --registry --affected app/navigation .
-dx deps --registry --affected vendor/frame --affected app/navigation --print0 . |
+dx deps --registry --affected vendor/frame --print0 . |
   dx test --workspace . --files0-from -
 ```
 
-The first report names Chart, Dusk and Frame.
-The second names Dusk and Navigation.
-The pipeline runs the 18 discovered tests once each.
-Check the drawing functions separately with the source files listed above.
-Use `dx deps --registry --pin-group app/dusk .` to include every library connected through a local path.
+The report names Chart and Frame.
+The pipeline runs Frame’s ten discovered tests.
+Check the seven drawing tests separately with the source files listed above.
+Use `dx deps --registry --pin-group app/chart .` to find every library connected through a local path.
 
 ## Check the sources
 
-Edit application code here.
-The [compiler](https://github.com/dialect-x/dx) uses a pinned selection for integration tests and installed examples.
 The [application history](https://github.com/dialect-x/dx/tree/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/app) starts with the programs extracted from the compiler repository.
-The browser assets in [host/gpu](host/gpu) come from [the same revision](https://github.com/dialect-x/dx/tree/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/host/gpu).
 See the [CC0 dedication](LICENSE).
 
 To compare the five libraries with their published Git sources, run this block in Bash with Git available.
@@ -94,43 +84,40 @@ It only writes to a new temporary directory.
 
 ## Use Frame from a Git pin
 
-The [ferry](app/dusk/ferry.dx) draws with the local copy of [Frame](https://github.com/dialect-x/pkg/tree/main/stable/graphics/frame).
-To try it in a smaller workspace, take just Dusk and the shared interface from this repository.
-Replace the drawing dependency with a reviewed Git revision and keep [navigation](app/navigation) local.
+The [chart](app/chart/lib.dx) draws with [Frame](https://github.com/dialect-x/pkg/tree/main/stable/graphics/frame).
+To transfer this one dependency to another machine, start from a clean checkout and create a separate lock with just Frame.
+Keep the [technical indicators](vendor/technical-analysis) in the project.
 Run these commands in Bash at the repository root.
 
 ```bash
 work=$(mktemp -d)
-dx build --workspace . --module app/dusk/ferry.dx -o "$work/reference.wasm"
-mkdir "$work/source"
-git archive HEAD app/dusk app/navigation wit/frame | tar -x -C "$work/source"
+(cd app/chart && dx build --workspace ../.. --target chart -o "$work/reference.wasm")
+mkdir "$work/source" "$work/pins"
+git archive HEAD app/chart vendor/technical-analysis | tar -x -C "$work/source"
+cat > "$work/pins/lib.dx" <<'DX'
+; Selects one drawing library and its scene interface.
+(library "drawing"
+  (depend frame (git "https://github.com/dialect-x/pkg.git"
+    "57bf60e225bab48711a9aa111cdb39fc003da0302051229637082ebe172d7570"
+    "stable/graphics/frame")))
+DX
+dx fetch "$work/pins"
+dx fetch --locked --export "$work/transfer" "$work/pins"
+```
+
+On the receiver, start with the application and both lock inputs in `source`.
+The remaining commands work offline without Git or Node.
+
+```bash
 cd "$work/source"
-dx select --write '(replace (exact (path "../../vendor/frame"))
-  (git "https://github.com/dialect-x/pkg.git"
-    "ceccddf90010a135ccf9c962f8a45f67106b8029b2c1b515af1b9d2189612b69"
-    "stable/graphics/frame"))' app/dusk/lib.dx
-dx fetch --workspace . --plan app/dusk
+mkdir pins
+cp "$work/pins/lib.dx" "$work/pins/dx.lock" pins/
+dx fetch --locked --from "$work/transfer" pins
+dx fetch --locked --unpack frame vendor/frame pins
+dx test --workspace . vendor/frame app/chart/sample.dx app/chart/plot.dx app/chart/view.dx
+(cd app/chart && dx build --workspace ../.. --target chart -o "$work/copy.wasm")
+cmp "$work/reference.wasm" "$work/copy.wasm"
 ```
 
-Check that the plan lists one Git package and one local dependency.
-Prepare a second copy before fetching so it starts with no dependency cache.
-
-```bash
-cp -R . "$work/receiver"
-dx fetch --workspace . app/dusk
-dx fetch --workspace . --locked --export "$work/transfer" app/dusk
-cp app/dusk/dx.lock "$work/receiver/app/dusk/"
-```
-
-The transfer contains seven source files.
-From here the second workspace works offline without Git or Node.
-
-```bash
-cd "$work/receiver"
-dx fetch --workspace . --locked --from "$work/transfer" app/dusk
-dx test --workspace . app/navigation app/dusk/harbor.dx app/dusk/waterfront.dx
-dx build --workspace . --module app/dusk/ferry.dx -o ferry.wasm
-cmp "$work/reference.wasm" ferry.wasm
-```
-
-All 14 tests pass and `cmp` prints nothing.
+All 17 tests pass and `cmp` prints nothing.
+The [scene contract](vendor/frame/wit/lib.wit) travels with the drawing code.

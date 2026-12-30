@@ -250,3 +250,32 @@
           (and (= (get r rgba) (grid)) (= (get r y) 432)
             (= (+ (get r x) (get r width)) (+ (get column x) (get column width)))))))
       ((None) false))))
+
+(fn same-drawing [(a (array/T rectangle/T)) (b (array/T rectangle/T)) (i i32/T)] bool/T
+  (and (= (array/length a) (array/length b))
+    (or (= i (array/length a))
+      (let/* [
+        (left (array/get a i))
+        (right (array/get b i))]
+        (and (= (get left x) (get right x)) (= (get left y) (get right y))
+          (= (get left width) (get right width)) (= (get left height) (get right height))
+          (= (get left rgba) (get right rgba)) (same-drawing a b (+ i 1)))))))
+
+(fn check-cycle [(chart plot/T) (width i32/T) (height i32/T)] bool/T
+  (let first (draw chart width height 0)
+    (and
+      (array/all (array/init 48 (lambda [tick] tick)) (lambda [tick]
+        (let frame (draw chart width height tick)
+          (and (> (array/length frame) 0)
+            (array/all frame (lambda [item]
+              (and (>= (get item x) 0) (>= (get item y) 0)
+                (> (get item width) 0) (> (get item height) 0)
+                (<= (get item width) (- width (get item x)))
+                (<= (get item height) (- height (get item y))))))
+            (or (!= width 960) (= tick 0) (! (same-drawing frame first 0)))))))
+      (same-drawing (draw chart width height 48) first 0))))
+
+(test "every chart interval stays inside the viewport and the next cycle repeats"
+  (let chart (plot/session)
+    (and (check-cycle chart 1 1) (check-cycle chart 317 201)
+      (check-cycle chart 960 600) (check-cycle chart 16384 16384))))

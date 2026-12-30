@@ -1,4 +1,3 @@
-(import json-patch :as filter)
 (import shared/json-update)
 (import std/cli)
 (import std/command)
@@ -28,8 +27,11 @@
 (fn main [] unit/T
   (cli/parse-as "patch-directory" "Apply a JSON Patch to files under a trusted directory. Preview changes by default."
     (command/combine3
-      (filter/operations)
-      (filter/depth-limit)
+      (command/try-map (command/required "patch" "JSON array of patch operations.")
+        (lambda [source]
+          (result/map-error ((json/read-as patch/T) source)
+            (lambda [error] (text/format "invalid patch: " error)))))
+      (command/integer-or "max-depth" 256 :min 0 :help "Maximum array and object nesting in each document.")
       (json-update/options)
       (lambda [plan depth settings]
         (json-update/run settings (lambda [source] (edit plan depth source)))))))

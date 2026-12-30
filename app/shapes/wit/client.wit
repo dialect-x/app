@@ -1,4 +1,0 @@
-world client {
-  import bounds;
-  export distance: func() -> s32;
-}

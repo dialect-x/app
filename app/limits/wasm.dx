@@ -1,5 +1,0 @@
-(import span)
-
-; Returns true when lower ≤ x < upper.
-(export/fn bounds--contains [(lower i32/T) (upper i32/T) (x i32/T)] bool/T
-  (span/contains (new span/Range lower upper) x))

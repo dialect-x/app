@@ -1,4 +1,0 @@
-world viewer {
-  import bounds;
-  export allowed: func(x: s32) -> bool;
-}

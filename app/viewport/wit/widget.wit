@@ -1,7 +1,0 @@
-/// Centers a widget using the width supplied by its host.
-world widget {
-  import metrics;
-
-  /// Returns the left coordinate or -1 when the widget does not fit.
-  export center: func(size: s32) -> s32;
-}

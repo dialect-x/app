@@ -12,7 +12,8 @@ Use a named directory with `lib.dx` for each library or collection of build targ
 Keep dependent libraries beside one another because registry discovery stops at each manifest.
 Check `dx deps --registry --affected DIRECTORY .` before integrating a manifest change.
 Put package interfaces in a sibling `wit/` and keep shared, versioned WIT packages under the workspace root.
-Keep browser integration under `host/`.
+Use the installed tools for compiler examples and browser hosts.
+Keep standalone programs and their behavior checks in this repository.
 Use the standard library or explicit dependencies from the [registry](https://github.com/dialect-x/pkg).
 Update the [pins](pins/lib.dx), [lock](pins/dx.lock) and corresponding [vendor files](vendor) together when a dependency changes.
 Check the copies against their published sources using the [verification procedure](README.md#check-the-sources).
@@ -31,7 +32,7 @@ Run the affected command or component through its documented entry point.
 Verify failure cases alongside normal output.
 Keep plain `dx test` working from the root.
 Use `--workspace .` when a program imports a sibling library.
-Run the [shared checks](README.md#check-a-change) before integration.
+Run [the application checks](README.md#check-a-change) with `bash tests/check.sh` before integration.
 Keep generated artifacts and temporary files outside tracked sources.
 Update the application guide alongside behavior changes.
 

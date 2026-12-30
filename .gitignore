@@ -2,7 +2,5 @@
 /_build/
 /target/
 /pins/_build/
-/app/rust-market/target/
-/app/rust-shapes/target/
 /build/
 /chart.html

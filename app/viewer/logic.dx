@@ -1,5 +1,0 @@
-(import incoming)
-
-; Checks a fixed interval through the current implementation.
-(export/fn root--allowed [(x i32/T)] bool/T
-  (incoming/bounds--contains -3 6 x))
