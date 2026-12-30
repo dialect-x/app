@@ -1,0 +1,34 @@
+; @module
+; Bundles a trusted scene, the shared shader and a browser host into an offline page.
+
+(import asset)
+(import std/base64)
+(import std/cli)
+(import std/command)
+(import std/result)
+(import std/text)
+
+(fn page [(ticks i32/T) (rate i32/T)] (result/T text/T text/T)
+  (let bytes (try/result (cli/read-stdin-bytes 1048576)
+    :map-error (lambda [_] "Expected up to 1 MiB of core Wasm on stdin"))
+    (if (! (asset/scene bytes (lambda [_] true))) (variant _ Err "Expected an import-free scene module with memory and render")
+      (let/* [
+        (html (try/result (cli/read-file-text "web/view.html")
+          :map-error (lambda [_] "Cannot read web/view.html")))
+        (host (try/result (asset/encoded "web/frame.mjs")))
+        (shader (try/result (asset/encoded "rectangle.wgsl")))
+        (limit (text/replace html "@LAST_TICK@" (text/format (- ticks 1))))
+        (template (text/replace limit "@RATE@" (text/format rate)))
+        (view (text/replace template "@FRAME_HOST@" host))
+        (code (text/replace view "@FRAME_SHADER@" shader))]
+        (variant _ Ok (text/replace code "@FRAME_WASM@" (base64/encode bytes)))))))
+
+; Reads a scene module from stdin and writes a standalone HTML document.
+(fn main [] unit/T
+  (match (cli/parse-as "frame-page" "Bundle a trusted dX scene module from stdin as an offline HTML page."
+    (command/combine
+      (command/integer-or "ticks" 1440 :min 1 :help "Number of ticks before the scene loops.")
+      (command/integer-or "rate" 60 :min 1 :max 240 :help "Number of logical ticks per second.")
+      page))
+    ((Ok html) (cli/println html))
+    ((Err message) (do (cli/eprintln message) (cli/exit 1)))))
