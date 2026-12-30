@@ -8,7 +8,7 @@ Run the examples from the root of this repository.
 ```sh
 dx run app/hello.dx "Hello from the harbor"
 printf 'id,name\n1,Ferry\n' | dx run app/csv-json.dx -o -
-dx test --workspace . app/dusk
+dx test app/dusk
 ```
 
 The programs use [five pinned libraries](pins/lib.dx) from the [package collection](https://github.com/dialect-x/pkg).
@@ -18,7 +18,7 @@ The [source copies](vendor) and [shared interfaces](wit) let you run the example
 
 | Try | Start here | What to change |
 | --- | --- | --- |
-| Play a game | [Dusk Ferry](app/dusk/play.md) | Steer by hand or replace a [pilot](app/dusk/pilot.dx) and replay the same trip in a browser and Wasmtime. |
+| Play a game | [Dusk Ferry](app/dusk/play.md) | Steer by hand or replace a [pilot](app/dusk/navigation/pilot.dx) and replay the same trip in a browser and Wasmtime. |
 | Transform files | [Patch a directory](app/README.md#patch-several-json-files) | Check every change before committing the output. |
 | Coordinate local workers | [Change feed](app/README.md#relay-file-changes-to-local-workers) | Acknowledge a delivery or retry it after a failure. |
 | Compare two implementations | [Delivery prices](app/shipping/lib.dx) | Call dX, C or WebAssembly through a [shared interface](app/shipping/wit/lib.wit). |
@@ -34,7 +34,7 @@ Use the [native build tools](https://github.com/dialect-x/dx/blob/main/docs/guid
 
 ```sh
 dx fmt --check .
-dx test --workspace . app vendor
+dx test
 dx test --workspace . app/chart/sample.dx app/chart/plot.dx app/chart/view.dx app/dusk/harbor.dx app/dusk/waterfront.dx
 dx deps --workspace . --wit --target glide --check-contract --adapters app/dusk
 ```

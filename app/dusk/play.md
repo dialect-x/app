@@ -39,8 +39,8 @@ Choose **Watch pilot** and steer partway through to take over.
 
 ## Exchange recordings
 
-Generate one recording for each [pilot](pilot.dx) and play them back with the same [ferry](ferry.dx).
-The [interface](wit/lib.wit) lets the pilots take turns without recompiling either the [recorder](record.dx) or the [simulation](voyage.dx).
+Generate one recording for each [pilot](navigation/pilot.dx) and play them back with the same [ferry](ferry.dx).
+The [interface](wit/lib.wit) lets the pilots take turns without recompiling either the [recorder](record.dx) or the [simulation](navigation/voyage.dx).
 
 ```sh
 (

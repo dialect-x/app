@@ -27,6 +27,8 @@ Write one sentence per line in prose and omit the serial comma.
 Use `dx test --workspace . app/NAME` or a single test file for the first check.
 Run the affected command or component through its documented entry point.
 Verify failure cases alongside normal output.
+Keep plain `dx test` working from the root.
+Use `--workspace .` when a program imports a sibling library.
 Run the [shared checks](README.md#check-a-change) before integration.
 Keep generated artifacts and temporary files outside tracked sources.
 Update the application guide alongside behavior changes.
