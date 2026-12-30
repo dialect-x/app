@@ -9,6 +9,8 @@ Keep examples runnable from a checkout with no compiler source tree or sibling r
 
 Put loose commands in `app/` and share their helpers in `app/shared/`.
 Use a named directory with `lib.dx` for each library or collection of build targets.
+Keep dependent libraries beside one another because registry discovery stops at each manifest.
+Check `dx deps --registry --affected DIRECTORY .` before integrating a manifest change.
 Put package interfaces in a sibling `wit/` and keep shared, versioned WIT packages under the workspace root.
 Keep browser integration under `host/`.
 Use the standard library or explicit dependencies from the [registry](https://github.com/dialect-x/pkg).

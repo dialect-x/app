@@ -8,7 +8,7 @@ Run the examples from the root of this repository.
 ```sh
 dx run app/hello.dx "Hello from the harbor"
 printf 'id,name\n1,Ferry\n' | dx run app/csv-json.dx -o -
-dx test app/dusk
+dx test app/navigation
 ```
 
 The programs use [five pinned libraries](pins/lib.dx) from the [package collection](https://github.com/dialect-x/pkg).
@@ -18,7 +18,7 @@ The [source copies](vendor) and [shared interfaces](wit) let you run the example
 
 | Try | Start here | What to change |
 | --- | --- | --- |
-| Play a game | [Dusk Ferry](app/dusk/play.md) | Steer by hand or replace a [pilot](app/dusk/navigation/pilot.dx) and replay the same trip in a browser and Wasmtime. |
+| Play a game | [Dusk Ferry](app/dusk/play.md) | Steer by hand or replace a [pilot](app/navigation/pilot.dx) and replay the same trip in a browser and Wasmtime. |
 | Transform files | [Patch a directory](app/README.md#patch-several-json-files) | Check every change before committing the output. |
 | Coordinate local workers | [Change feed](app/README.md#relay-file-changes-to-local-workers) | Acknowledge a delivery or retry it after a failure. |
 | Compare two implementations | [Delivery prices](app/shipping/lib.dx) | Call dX, C or WebAssembly through a [shared interface](app/shipping/wit/lib.wit). |
@@ -47,6 +47,24 @@ Run a named target from its directory and give it the repository root as its wor
 ```
 
 The simulation prints `(replay (ticks "256") (checksum "1696810863"))`.
+
+## Check affected applications
+
+Use the repository root to include both application libraries and their dependencies.
+The same registry commands work here and in the package collection.
+
+```sh
+dx deps --registry --affected vendor/frame .
+dx deps --registry --affected app/navigation .
+dx deps --registry --affected vendor/frame --affected app/navigation --print0 . |
+  dx test --workspace . --files0-from -
+```
+
+The first report names Chart, Dusk and Frame.
+The second names Dusk and Navigation.
+The pipeline runs the 18 discovered tests once each.
+Check the drawing functions separately with the source files listed above.
+Use `dx deps --registry --pin-group app/dusk .` to include every library connected through a local path.
 
 ## Check the sources
 
@@ -78,14 +96,14 @@ It only writes to a new temporary directory.
 
 The [ferry](app/dusk/ferry.dx) draws with the local copy of [Frame](https://github.com/dialect-x/pkg/tree/main/stable/graphics/frame).
 To try it in a smaller workspace, take just Dusk and the shared interface from this repository.
-Replace the drawing dependency with a reviewed Git revision and keep [navigation](app/dusk/navigation) local.
+Replace the drawing dependency with a reviewed Git revision and keep [navigation](app/navigation) local.
 Run these commands in Bash at the repository root.
 
 ```bash
 work=$(mktemp -d)
 dx build --workspace . --module app/dusk/ferry.dx -o "$work/reference.wasm"
 mkdir "$work/source"
-git archive HEAD app/dusk wit/frame | tar -x -C "$work/source"
+git archive HEAD app/dusk app/navigation wit/frame | tar -x -C "$work/source"
 cd "$work/source"
 dx select --write '(replace (exact (path "../../vendor/frame"))
   (git "https://github.com/dialect-x/pkg.git"
@@ -110,7 +128,7 @@ From here the second workspace works offline without Git or Node.
 ```bash
 cd "$work/receiver"
 dx fetch --workspace . --locked --from "$work/transfer" app/dusk
-dx test --workspace . app/dusk app/dusk/harbor.dx app/dusk/waterfront.dx
+dx test --workspace . app/navigation app/dusk/harbor.dx app/dusk/waterfront.dx
 dx build --workspace . --module app/dusk/ferry.dx -o ferry.wasm
 cmp "$work/reference.wasm" ferry.wasm
 ```
