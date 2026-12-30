@@ -73,3 +73,46 @@ It only writes to a new temporary directory.
   diff -r vendor "$work/verified"
 )
 ```
+
+## Use Frame from a Git pin
+
+The [ferry](app/dusk/ferry.dx) draws with the local copy of [Frame](https://github.com/dialect-x/pkg/tree/main/stable/graphics/frame).
+To try it in a smaller workspace, take just Dusk and the shared interface from this repository.
+Replace the drawing dependency with a reviewed Git revision and keep [navigation](app/dusk/navigation) local.
+Run these commands in Bash at the repository root.
+
+```bash
+work=$(mktemp -d)
+dx build --workspace . --module app/dusk/ferry.dx -o "$work/reference.wasm"
+mkdir "$work/source"
+git archive HEAD app/dusk wit/frame | tar -x -C "$work/source"
+cd "$work/source"
+dx select --write '(replace (exact (path "../../vendor/frame"))
+  (git "https://github.com/dialect-x/pkg.git"
+    "ceccddf90010a135ccf9c962f8a45f67106b8029b2c1b515af1b9d2189612b69"
+    "stable/graphics/frame"))' app/dusk/lib.dx
+dx fetch --workspace . --plan app/dusk
+```
+
+Check that the plan lists one Git package and one local dependency.
+Prepare a second copy before fetching so it starts with no dependency cache.
+
+```bash
+cp -R . "$work/receiver"
+dx fetch --workspace . app/dusk
+dx fetch --workspace . --locked --export "$work/transfer" app/dusk
+cp app/dusk/dx.lock "$work/receiver/app/dusk/"
+```
+
+The transfer contains seven source files.
+From here the second workspace works offline without Git or Node.
+
+```bash
+cd "$work/receiver"
+dx fetch --workspace . --locked --from "$work/transfer" app/dusk
+dx test --workspace . app/dusk app/dusk/harbor.dx app/dusk/waterfront.dx
+dx build --workspace . --module app/dusk/ferry.dx -o ferry.wasm
+cmp "$work/reference.wasm" ferry.wasm
+```
+
+All 14 tests pass and `cmp` prints nothing.
