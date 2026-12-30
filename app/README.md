@@ -100,13 +100,17 @@ Drag the slider to inspect one interval while keeping the full session visible.
 To inspect a frame with dX v0.36.0 and Wasmtime, run these commands from the repository root.
 
 ```sh
-work=$(mktemp -d)
-(cd app/chart && dx build --workspace ../.. --target chart -o "$work/chart.wasm")
-wasmtime run -W gc=y,function-references=y,tail-call=y --invoke 'render(1, 1, 0)' "$work/chart.wasm"
+(
+  set -euC
+  work=$(mktemp -d)
+  trap 'rm -r -- "$work"' EXIT
+  (cd app/chart && dx build --workspace ../.. --target chart -o "$work/chart.wasm")
+  wasmtime run -W gc=y,function-references=y,tail-call=y --invoke 'render(1, 1, 0)' "$work/chart.wasm"
+)
 ```
 
 The one-pixel frame has a single fill with RGBA value `4280292365`.
-For the interactive version, use a compiler with `frame` in `dx example --list` and choose a new path for the offline page.
+For the interactive version, use dX v0.37.0 or a compiler with `frame` in `dx example --list` and choose a new path for the offline page.
 
 ```sh
 (
@@ -116,7 +120,9 @@ For the interactive version, use a compiler with `frame` in `dx example --list` 
   dx build --workspace . --module app/chart/scene.dx -o "$work/chart.wasm"
   dx example frame "$work/player"
   gpu=$work/player/host/gpu
-  dx run --read-dir "$gpu" "$gpu/web/page.dx" --ticks 48 --rate 3 < "$work/chart.wasm" > chart.html
+  dx build "$gpu/web/page.dx" -o "$work/page.wasm"
+  (cd "$gpu" && wasmtime run --dir . -W gc=y,function-references=y,tail-call=y,exceptions=y \
+    "$work/page.wasm" --ticks 48 --rate 3 < "$work/chart.wasm") > chart.html
 )
 ```
 
