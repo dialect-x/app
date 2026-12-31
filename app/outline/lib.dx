@@ -1,4 +1,5 @@
 ; Lists public declarations in a dX module using the documentation library.
 (library "outline"
   (depend doc (path "../../vendor/documentation"))
+  (depend protocol (path "../../vendor/service"))
   (target outline (command "main.dx")))

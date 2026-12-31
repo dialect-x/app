@@ -1,0 +1,91 @@
+; @module
+; Inspects the public surface of supplied dX source without reading files or following imports.
+
+(import protocol/call)
+(import protocol/catalog)
+(import std/array)
+(import std/json)
+(import std/result)
+(import std/text)
+(import symbol)
+
+; Describes symbol lookup and documentation requests for the same source text.
+(export/fn catalog [] catalog/Catalog
+  (let source (new catalog/Param "source" (variant _ Text) true "The dX source text to inspect.")
+    (match (catalog/create (array/literal _
+      (new catalog/Method "symbols" "List public declarations in source order."
+        (array/literal _ source
+          (new catalog/Param "prefix" (variant _ Text) false "Only include names with this prefix.")))
+      (new catalog/Method "describe" "Read the signature and comments of one public declaration."
+        (array/literal _ source
+          (new catalog/Param "name" (variant _ Text) true "The exact public name.")))))
+      ((Ok methods) methods)
+      (_ (trap)))))
+
+; Answers a validated catalog request without evaluating the source.
+(export/fn handle [(method text/T) (params json/T)] (result/T json/T call/Error)
+  (match (json/field params "source")
+    ((Some (String source))
+      (match method
+        ("symbols"
+          (let prefix (match (json/field params "prefix") ((Some (String value)) value) (_ ""))
+            (variant _ Ok (symbol/symbols source prefix))))
+        ("describe"
+          (match (json/field params "name")
+            ((Some (String name)) (symbol/describe source name))
+            (_ (raise (variant _ Invalid "missing name")))))
+        (_ (raise (variant _ Unknown method)))))
+    (_ (raise (variant _ Invalid "missing source")))))
+
+(fn invoke [(method text/T) (fields (array/T json/Member))] (result/T json/T call/Error)
+  (call/invoke (catalog) handle method (variant json/T Object fields)))
+
+(fn field [(key text/T) (value text/T)] json/Member
+  (new json/Member key (variant json/T String value)))
+
+(fn matches [(reply (result/T json/T call/Error)) (expected text/T)] bool/T
+  (match reply
+    ((Ok value) (text/= (result/value-or (json/write value) "") expected))
+    (_ false)))
+
+(test "an omitted or empty prefix retains source order and repeated names"
+  (let/* [
+    (source (field "source" "(export/fn β [] i32/T 1)\r\n(fn hidden [] bool/T true)\n(export/fn a [] i32/T 2) (export/fn β [] i32/T 3)"))
+    (expected "{\"symbols\":[{\"name\":\"β\",\"line\":1},{\"name\":\"a\",\"line\":3},{\"name\":\"β\",\"line\":3}]}")]
+    (and (matches (invoke "symbols" (array/literal _ source)) expected)
+      (matches (invoke "symbols" (array/literal _ source (field "prefix" ""))) expected))))
+
+(test "prefix selection includes a non-BMP name and excludes partial matches"
+  (let source (field "source" "(export/fn 🦊-one [] bool/T true)\n(export/fn two-🦊 [] bool/T false)")
+    (and (matches (invoke "symbols" (array/literal _ source (field "prefix" "🦊")))
+      "{\"symbols\":[{\"name\":\"🦊-one\",\"line\":1}]}")
+      (matches (invoke "symbols" (array/literal _ source (field "prefix" "no")))
+        "{\"symbols\":[]}"))))
+
+(test "documentation includes both kinds of comment and omits the function body"
+  (let source (field "source" "; Café.\r\n(export/fn cost [] i32/T (internal)) ; Per item.")
+    (matches (invoke "describe" (array/literal _ source (field "name" "cost")))
+      "{\"name\":\"cost\",\"line\":2,\"signature\":\"(fn cost [] i32/T)\",\"markdown\":\"Café.\",\"tail\":\"Per item.\"}")))
+
+(test "an opaque declaration keeps its layout private"
+  (let source (field "source" "(export/struct/opaque Box [(secret i32/T)])")
+    (matches (invoke "describe" (array/literal _ source (field "name" "Box")))
+      "{\"name\":\"Box\",\"line\":1,\"signature\":\"(struct/opaque Box)\",\"markdown\":\"\",\"tail\":\"\"}")))
+
+(test "private and ambiguous names do not yield a description"
+  (let source (field "source" "(fn a [] unit/T ()) (export/fn b [] i32/T 1) (export/fn b [] i32/T 2)")
+    (and (match (invoke "describe" (array/literal _ source (field "name" "a")))
+      ((Err (Failed "name not found")) true)
+      (_ false))
+      (match (invoke "describe" (array/literal _ source (field "name" "b")))
+        ((Err (Failed "ambiguous name")) true)
+        (_ false)))))
+
+(test "the catalog checks the source and required name before lookup"
+  (and
+    (match (invoke "symbols" (array/literal _ (new json/Member "source" (variant json/T Null))))
+      ((Err (Invalid "source must be text")) true)
+      (_ false))
+    (match (invoke "describe" (array/literal _ (field "source" "")))
+      ((Err (Invalid "missing name")) true)
+      (_ false))))

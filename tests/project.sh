@@ -20,6 +20,17 @@ printf '%s\n' '(fn hidden [] i32/T 0)' '(export/fn size [] i32/T 1)' |
   (cd app/outline && dx run --workspace ../.. --target outline) |
   cmp - <(printf '2\tsize\n')
 
+dx test --workspace . app/outline/api.dx
+# The catalog also works as a library on dX versions before the service commands.
+if dx --help | grep -E '^  cli ' >/dev/null; then
+  dx cli --workspace . app/outline/api.dx symbols --prefix s --source \
+    $'(fn secret [] i32/T 0)\n(export/fn cost [] i32/T 7)\n(export/fn size [] i32/T 1)' |
+    cmp - <(printf '%s\n' '{"symbols":[{"name":"size","line":3}]}')
+  printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"describe","params":{"source":"(export/fn cost [] i32/T 7)","name":"cost"}}' |
+    dx jsonrpc --workspace . app/outline/api.dx |
+    cmp - <(printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"name":"cost","line":1,"signature":"(fn cost [] i32/T)","markdown":"","tail":""}}')
+fi
+
 replay() {
   (cd app/replay && dx run --workspace ../.. --target replay --ticks "$1") |
     cmp - <(printf '(replay (ticks "%s") (checksum "%s"))\n' "$1" "$2")

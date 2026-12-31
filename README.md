@@ -7,7 +7,7 @@
 
 Run these programs from the repository root with [dX v0.36.0](https://github.com/dialect-x/dx/releases/tag/v0.36.0) or later and Wasmtime 48 on your `PATH`.
 The [installation guide](https://github.com/dialect-x/dx/blob/main/docs/guide/installation.md) covers Linux and Apple Silicon macOS.
-The sources, [five libraries](pins/lib.dx) and [WASI interfaces](wit/wasi) work offline without a compiler checkout.
+The sources, [seven libraries](pins/lib.dx) and [WASI interfaces](wit/wasi) work offline without a compiler checkout.
 
 ```sh
 printf '%s\n' '{"ship":"Merlin"}' | dx run app/json-field.dx ship
@@ -25,7 +25,7 @@ The replay prints `(replay (ticks "256") (checksum "1696810863"))`.
 | --- | --- | --- |
 | Transform files | [Patch a directory](app/README.md#patch-several-json-files) | Preview changes before writing files. |
 | Plan a batch | [Supervisor](app/README.md#supervise-asynchronous-jobs) | Change the launch rate, deadline and retry policy. |
-| Inspect a project | [Outline](app/README.md#outline) | List public declarations in your own module. |
+| Inspect a project | [Outline](app/README.md#outline) | List declarations or [inspect an unsaved edit](app/README.md#outline-as-a-service). |
 | Draw a chart | [Candles](app/README.md#inspect-a-synthetic-price-chart) | Change source observations and render frames. |
 | Compare WASI versions | [Line counter](app/README.md#count-lines-through-wasi) | Count bytes from streams or files through either command interface. |
 | Exchange HTTP messages | [Echo](app/README.md#serve-http-through-wasi) and [Fetch](app/README.md#fetch-a-url-through-wasi) | Send a request to a local server. |
@@ -40,6 +40,7 @@ The [compiler](https://github.com/dialect-x/dx) maintains its built-in commands,
 ```sh
 dx fmt --check .
 dx test
+dx test --workspace . app/outline/api.dx
 dx test --workspace . app/chart/sample.dx app/chart/plot.dx app/chart/view.dx
 bash tests/project.sh
 ```
@@ -69,8 +70,10 @@ Use `dx deps --registry --pin-group app/chart .` to find every library connected
 The [application history](https://github.com/dialect-x/dx/tree/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/app) starts with the programs extracted from the compiler repository.
 See the [CC0 dedication](LICENSE).
 
-To compare the five libraries with their published Git sources, run this block in Bash with Git available.
-It only writes to a new temporary directory.
+[Outline](app/README.md#outline-as-a-service) uses the runtime files of the two protocol libraries.
+Their tests need a workspace that includes both packages.
+The following Bash commands use Git to check those tests in the unpacked tree and compare all seven libraries with their locked sources.
+These checks write only to a new temporary directory.
 
 ```sh
 (
@@ -82,6 +85,16 @@ It only writes to a new temporary directory.
   mkdir "$work/verified"
   for name in documentation frame physics stream technical-analysis; do
     dx fetch --locked --unpack "$name" "$work/verified/$name" "$work/pins"
+  done
+  dx fetch --locked --unpack-tree protocol "$work/tree" "$work/pins"
+  protocol="$work/tree/incubator/protocol"
+  (cd "$protocol" && dx test --workspace . mcp service)
+  for name in mcp service; do
+    mkdir "$work/verified/$name"
+    for file in "$protocol/$name/"*.dx; do
+      case "$file" in *.test.dx) continue ;; esac
+      cp "$file" "$work/verified/$name/"
+    done
   done
   diff -r vendor "$work/verified"
 )

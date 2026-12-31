@@ -460,13 +460,36 @@ Start at the application repository root.
 
 ```sh
 dx deps --workspace . app/outline
-cd app/outline
-dx check --workspace ../.. --target outline
-dx run --workspace ../.. --target outline < ../chart/plot.dx
+(cd app/outline && dx check --workspace ../.. --target outline)
+(cd app/outline && dx run --workspace ../.. --target outline < ../chart/plot.dx)
 ```
 
 The compiler needs the shared workspace to follow the package dependency.
 The running command only reads standard input.
+
+## Outline as a service
+
+Use the [Outline service](outline/api.dx) with a [development build after v0.42.0](https://github.com/dialect-x/dx/blob/main/docs/guide/service.md).
+Run from the repository root.
+Pass source text directly to inspect an unsaved change without reading imports or running the program.
+
+```sh
+source='(fn hidden [] i32/T 0) (export/fn size [] i32/T 7)'
+dx cli --workspace . app/outline/api.dx symbols --source "$source" --prefix s
+# {"symbols":[{"name":"size","line":1}]}
+dx cli --workspace . app/outline/api.dx describe --source "$source" --name size
+# {"name":"size","line":1,"signature":"(fn size [] i32/T)","markdown":"","tail":""}
+```
+
+`symbols` lists public declarations in source order with one-based line numbers.
+Omit `--prefix` to include every name.
+`describe` requires one exact public name.
+It returns the signature, leading Markdown and trailing comment without function bodies or opaque layouts.
+
+For an MCP client, set its working directory to the repository root and run `dx mcp --workspace . app/outline/api.dx`.
+The client can call `symbols` with `source` and an optional `prefix` or `describe` with `source` and `name`.
+Both tools return a JSON object as structured content and as text.
+Use the same method names and fields with `dx jsonrpc --workspace . app/outline/api.dx`.
 
 ## Replay
 
