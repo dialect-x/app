@@ -1,5 +1,10 @@
 # dX applications
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://dialect-x.com/brand/head-dark.svg">
+  <img align="right" width="80" src="https://dialect-x.com/brand/head-light.svg" alt="dialect-X lynx">
+</picture>
+
 Run these programs from the repository root with [dX v0.36.0](https://github.com/dialect-x/dx/releases/tag/v0.36.0) or later and Wasmtime 48 on your `PATH`.
 The [installation guide](https://github.com/dialect-x/dx/blob/main/docs/guide/installation.md) covers Linux and Apple Silicon macOS.
 The sources, [five libraries](pins/lib.dx) and [WASI interfaces](wit/wasi) work offline without a compiler checkout.
