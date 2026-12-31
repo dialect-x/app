@@ -65,6 +65,14 @@ The pipeline runs Frame’s ten discovered tests.
 Check the seven drawing tests separately with the source files listed above.
 Use `dx deps --registry --pin-group app/chart .` to find every library connected through a local path.
 
+For the [Outline service](app/README.md#outline-as-a-service), check which tests depend on the declaration reader with dX v0.42.0 or later.
+
+```sh
+dx test --workspace . --list --affected vendor/documentation/declaration.dx app/outline/api.dx
+```
+
+Omit `--list` to run the six tests.
+
 ## Check the sources
 
 The [application history](https://github.com/dialect-x/dx/tree/a8026ea1ccfc83dcd9abdd59cd4dfbeba3c34ba31b241d9154f15fa6f8fbdc34/app) starts with the programs extracted from the compiler repository.

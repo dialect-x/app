@@ -469,7 +469,7 @@ The running command only reads standard input.
 
 ## Outline as a service
 
-Use the [Outline service](outline/api.dx) with a [development build after v0.42.0](https://github.com/dialect-x/dx/blob/main/docs/guide/service.md).
+Use the [Outline service](outline/api.dx) with [dX v0.43.0](https://github.com/dialect-x/dx/releases/tag/v0.43.0) or later.
 Run from the repository root.
 Pass source text directly to inspect an unsaved change without reading imports or running the program.
 
@@ -490,6 +490,20 @@ For an MCP client, set its working directory to the repository root and run `dx 
 The client can call `symbols` with `source` and an optional `prefix` or `describe` with `source` and `name`.
 Both tools return a JSON object as structured content and as text.
 Use the same method names and fields with `dx jsonrpc --workspace . app/outline/api.dx`.
+
+To check the [MCP connection](https://github.com/dialect-x/dx/blob/v0.43.0/docs/guide/service.md) from a shell, initialize a session and call `symbols`.
+The [JSON field command](json-field.dx) reads the structured result from the second reply.
+
+```sh
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","clientInfo":{"name":"outline","version":"1"},"capabilities":{}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"symbols","arguments":{"source":"(export/fn cost [] i32/T 7)"}}}' |
+  dx mcp --workspace . app/outline/api.dx |
+  sed -n '2p' |
+  dx run app/json-field.dx --pointer /result/structuredContent
+# {"symbols":[{"name":"cost","line":1}]}
+```
 
 ## Replay
 

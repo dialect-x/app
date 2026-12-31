@@ -29,6 +29,14 @@ if dx --help | grep -E '^  cli ' >/dev/null; then
   printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"describe","params":{"source":"(export/fn cost [] i32/T 7)","name":"cost"}}' |
     dx jsonrpc --workspace . app/outline/api.dx |
     cmp - <(printf '%s\n' '{"jsonrpc":"2.0","id":1,"result":{"name":"cost","line":1,"signature":"(fn cost [] i32/T)","markdown":"","tail":""}}')
+  printf '%s\n' \
+    '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","clientInfo":{"name":"outline","version":"1"},"capabilities":{}}}' \
+    '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+    '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"symbols","arguments":{"source":"(export/fn cost [] i32/T 7)"}}}' |
+    dx mcp --workspace . app/outline/api.dx |
+    sed -n '2p' |
+    dx run app/json-field.dx --pointer /result/structuredContent |
+    cmp - <(printf '%s\n' '{"symbols":[{"name":"cost","line":1}]}')
 fi
 
 replay() {
