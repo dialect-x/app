@@ -9,6 +9,6 @@
   (depend protocol
     (git "https://github.com/dialect-x/pkg.git" "2ee3befee147570cde603cbedabe6046fc2063c423ab14933c1e199737739eef" "incubator/protocol/service"))
   (depend stream
-    (git "https://github.com/dialect-x/pkg.git" "1b355beef9e670dfdec206e2613199f59b961fef37a57924f7d0c952ed1b1e86" "stable/io/stream"))
+    (git "https://github.com/dialect-x/pkg.git" "9582e7ce3faf824108a18794641198088bf8a405f615dc0a589a358f3d352943" "stable/io/stream"))
   (depend technical-analysis
     (git "https://github.com/dialect-x/pkg.git" "1b355beef9e670dfdec206e2613199f59b961fef37a57924f7d0c952ed1b1e86" "stable/finance/technical-analysis")))

@@ -113,8 +113,8 @@
     },
     "stream": {
       "repository": "https://github.com/dialect-x/pkg.git",
-      "commit": "1b355beef9e670dfdec206e2613199f59b961fef37a57924f7d0c952ed1b1e86",
-      "digest": "d71619565432324c00c6f5efc2899fc5491f14e52d93df6488969def4dad4fc5",
+      "commit": "9582e7ce3faf824108a18794641198088bf8a405f615dc0a589a358f3d352943",
+      "digest": "f2578d987c2026153b43ec5992b452e2bc150ac146bf2e9e26bf1dd4b96288d7",
       "files": [
         "chunk.dx",
         "chunk.test.dx",
