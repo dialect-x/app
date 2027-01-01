@@ -37,8 +37,13 @@ The [compiler](https://github.com/dialect-x/dx) maintains its built-in commands,
 
 ## Check a change
 
+Use [dX v0.47.0](https://github.com/dialect-x/dx/releases/tag/v0.47.0) for the complete checks.
+That version of the WIT generator discards unused callback arguments and empty result payloads with `_`.
+Earlier generators report a difference when comparing the checked-in adapters.
+
 ```sh
 dx fmt --check .
+dx lint --workspace . --deny-warnings app
 dx test
 dx test --workspace . app/outline/api.dx
 dx test --workspace . app/chart/sample.dx app/chart/plot.dx app/chart/view.dx

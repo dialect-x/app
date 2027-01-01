@@ -12,7 +12,7 @@
 
 (import wit-type :as wit-types)
 
-(fn wit-callback [(event i32/T) (handle i32/T) (status i32/T)] i32/T (trap))
+(fn wit-callback [(_ i32/T) (_ i32/T) (_ i32/T)] i32/T (trap))
 
 ; Delivers the result of `wasi:cli/run@0.3.0#run` to its caller.
 (export/import/fn return--run--run "[export]wasi:cli/run@0.3.0" "[task-return]run" [i32/T] unit/T)
@@ -23,8 +23,8 @@
     (_ (wit-types/begin-task))
     (argument-0 (as (result/T unit/T unit/T) (wit-implementation/run--run)))
     (flat--argument-0-0 (match argument-0
-      ((Ok case-value) 0)
-      ((Err case-value) 1)))]
+      ((Ok _) 0)
+      ((Err _) 1)))]
     (do
       (return--run--run flat--argument-0-0)
       (wit-types/finish-task)

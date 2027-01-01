@@ -188,7 +188,7 @@
     (address (+ area 8))]
     (do
       (match item
-        ((Ok case-value)
+        ((Ok _)
           (do
             (memory/store-byte abi-memory :offset 0 address 0)))
         ((Err case-value)
@@ -267,7 +267,7 @@
     (address (+ area 8))]
     (do
       (match item
-        ((Ok case-value)
+        ((Ok _)
           (do
             (memory/store-byte abi-memory :offset 0 address 0)))
         ((Err case-value)
