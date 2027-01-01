@@ -195,6 +195,32 @@ Pass elapsed nanoseconds from the same monotonic clock to every operation.
 - `outcome` remains `Pending` until every admitted job has finished.
   A `Failed` result carries the same zero-based index returned by `admit`.
 
+### Check the clock units
+
+The supervisor accepts budgets, pacing periods and retry settings in milliseconds.
+It measures elapsed time and retry delays in nanoseconds.
+A ten-millisecond deadline expires at 10,000,000 nanoseconds.
+Both `duration/milliseconds` and `duration/nanoseconds` return `i64/T`, so either call type-checks.
+
+Try this caller from the repository root without saving a file.
+
+```sh
+dx lint --workspace . --rule unit --deny-warnings --stdin-file app/budget-left.dx <<'DX'
+(import supervise :as batch)
+(import std/duration)
+
+(fn budget-left [(session batch/Session) (elapsed duration/T)] i64/T
+  (batch/remaining session (duration/milliseconds elapsed)))
+DX
+```
+
+The warning identifies a result in `ms` reaching a parameter that expects `ns`.
+With `--deny-warnings` the command exits with status 3.
+Change `milliseconds` to `nanoseconds` and the command checks one comparison and exits successfully.
+The [batch checks](../tests/batch-plan.sh) exercise both calls with the installed CLI.
+
+### Run the Node adapter
+
 To use the [Node adapter](supervise.mjs), build the supervisor as a Wasm module.
 The example queues three delays of 10, 100 and 100 milliseconds with a concurrency limit of two.
 All three share a 30 millisecond budget.

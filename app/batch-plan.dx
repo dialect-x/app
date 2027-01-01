@@ -17,6 +17,8 @@
 (type/alias WaitingJobs (queue/T (pair/T i32/T batch/Job)))
 (type/alias Active (tree/T (pair/T i32/T i32/T) Running))
 
+; @param-unit ms ms
+; @returns-unit ns
 (fn ticks [(ms i32/T)] i64/T
   (duration/nanoseconds (duration/of-milliseconds ms)))
 
@@ -43,6 +45,7 @@
       (match (batch/outcome session) ((TimedOut) ()) (_ (trap))))))
 
 ; Commits the next completion before a simultaneous token refill.
+; @param-unit refill ms
 (fn advance [(plan Plan) (active Active) (waiting WaitingJobs) (refill i32/T)] unit/T
   (let budget (get plan budget)
     (match (tree/maybe-at active 0)
@@ -58,6 +61,7 @@
         (expire plan active waiting))))))
 
 ; Only the first waiting worker competes for the next token.
+; @param-unit now ms
 (fn launch [(plan Plan) (active Active) (waiting WaitingJobs) (now i32/T)] unit/T
   (let budget (get plan budget)
     (match (batch/permit (get plan session) (ticks now))
@@ -73,6 +77,7 @@
       ((AwaitStop _) (advance plan active waiting budget)))))
 
 ; Admits jobs in input order up to the worker limit, including workers waiting to launch.
+; @param-unit now ms
 (fn schedule [(plan Plan) (active Active) (waiting WaitingJobs) (now i32/T)] unit/T
   (let session (get plan session)
     (match (batch/admit session (ticks now))
@@ -87,6 +92,8 @@
 ; Requires a positive worker limit, a positive budget and a nonempty batch of nonnegative durations.
 ; All times are in milliseconds and a completion tied with the deadline times out.
 ; @param spacing Minimum milliseconds between launches, with zero for unrestricted launches.
+; @param-unit budget ms
+; @param-unit spacing ms
 (export/fn maybe-plan [(limit i32/T) (budget i32/T) (costs (array/T i32/T))
   (spacing i32/T :default 0)] (option/T (array/T Slot))
   (let total (array/length costs)
@@ -100,6 +107,8 @@
           (schedule plan (tree/empty) (queue/empty) 0)
           (variant _ Some slots))))))
 
+; @param-unit budget ms
+; @param-unit spacing ms
 (fn display [(limit i32/T) (budget i32/T) (spacing i32/T) (costs (array/T i32/T))] unit/T
   (match (maybe-plan limit budget costs :spacing spacing)
     ((None) (trap))

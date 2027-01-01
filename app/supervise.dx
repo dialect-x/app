@@ -22,6 +22,7 @@
 (export/struct/opaque Job [(index i32/T) (id group/Handle)])
 
 ; Creates a batch with positive job count, concurrency limit and millisecond budget.
+; @param-unit ms ms
 (export/fn create [(total i32/T) (limit i32/T) (ms i32/T)] Session
   (if (or (<= total 0) (<= ms 0)) (trap)
     (match ((group/create i32/T) limit :timeout (duration/of-milliseconds ms))
@@ -30,6 +31,7 @@
 
 ; Configures one shared token bucket before admitting work.
 ; Returns false for an invalid rate or a second configuration.
+; @param-unit period-ms ms
 (export/fn pace [(session Session) (burst i32/T) (refill i32/T) (period-ms i32/T)] bool/T
   (match (get session bucket)
     ((None) :when (= (get session cursor) 0)
@@ -38,6 +40,9 @@
         ((None) false)))
     (_ false)))
 
+; @param-unit elapsed ns
+; @param-unit left ns
+; @returns-unit ns
 (fn reserve [(session Session) (elapsed i64/T) (left i64/T)] i64/T
   (match (get session bucket)
     ((None) (i64/from-i32 0))
@@ -51,12 +56,14 @@
               (if (i64/< ticks left) ticks (i64/from-i32 -1)))))
         (_ (trap))))))
 
+; @param-unit elapsed ns
 (fn charge [(session Session) (elapsed i64/T)] (pair/T i64/T (array/T group/Handle))
   (let left (remaining session elapsed)
     (if (i64/<= left (i64/from-i32 0))
       (new pair/T (i64/from-i32 -1) (wake session elapsed))
       (new pair/T (reserve session elapsed left) (array/literal group/Handle)))))
 
+; @param-unit elapsed ns
 (fn claim [(session Session) (elapsed i64/T)]
   (pair/T i32/T (pair/T (Nullable Job) (array/T group/Handle)))
   (let due (wake session elapsed)
@@ -76,6 +83,7 @@
 
 ; Claims one job at the supplied elapsed nanosecond count.
 ; An unavailable worker must forward the returned stops before leaving.
+; @param-unit elapsed ns
 (export/fn admit [(session Session) (elapsed i64/T)] Admission
   (let [index [job stops]] (claim session elapsed)
     (if (ref/is-null job) (variant _ Unavailable stops)
@@ -86,6 +94,7 @@
 
 ; Charges one launch against the shared rate at the supplied elapsed nanosecond count.
 ; On AwaitStop, deliver any new stops and wait for cancellation or the batch deadline.
+; @param-unit elapsed ns
 (export/fn permit [(session Session) (elapsed i64/T)] Permit
   (let [ticks stops] (charge session elapsed)
     (if (i64/< ticks (i64/from-i32 0)) (variant _ AwaitStop stops)
@@ -102,16 +111,20 @@
     ((Stale) (array/literal group/Handle))))
 
 ; Returns remaining nanoseconds or minus one when the host can disarm the timer.
+; @param-unit elapsed ns
+; @returns-unit ns
 (export/fn remaining [(session Session) (elapsed i64/T)] i64/T
   (match (group/maybe-remaining (get session state) (duration/of-nanoseconds elapsed))
     ((Some left) (duration/nanoseconds left))
     ((None) (i64/from-i32 -1))))
 
 ; Processes a wakeup using the host's monotonic elapsed nanoseconds.
+; @param-unit elapsed ns
 (export/fn wake [(session Session) (elapsed i64/T)] (array/T group/Handle)
   (commit session (group/check-deadline (get session state) (duration/of-nanoseconds elapsed))))
 
 ; Stops admission on a caller request unless the deadline or another stop cause already won.
+; @param-unit elapsed ns
 (export/fn cancel [(session Session) (elapsed i64/T)] (array/T group/Handle)
   (let due (wake session elapsed)
     (if (= (array/length due) 0)
@@ -119,6 +132,7 @@
       due)))
 
 ; Acknowledges a worker and gives the deadline priority when both events are due.
+; @param-unit elapsed ns
 (export/fn finish [(session Session) (job Job) (failed bool/T) (elapsed i64/T)] (array/T group/Handle)
   (let/* [
     (due (wake session elapsed))
@@ -150,12 +164,15 @@
     ((Cancelled) -3)))
 
 ; Creates a reusable initial decision from validated millisecond settings.
+; @param-unit initial ms
+; @param-unit cap ms
 (export/fn policy [(attempts i32/T) (initial i32/T) (cap i32/T)] retry/Decision
   (match (retry/create attempts (duration/of-milliseconds initial) (duration/of-milliseconds cap))
     ((Some first) (variant _ Ready first))
     ((None) (trap))))
 
 ; Plans a retry only while this batch is still accepting worker results.
+; @param-unit elapsed ns
 (export/fn reconsider [(session Session) (decision retry/Decision) (retryable bool/T) (elapsed i64/T)] retry/Decision
   (match decision
     ((Ready attempt)
@@ -165,6 +182,8 @@
     (_ (trap))))
 
 ; Rechecks a wakeup against the original wait and the shared batch deadline.
+; @param-unit since ns
+; @param-unit elapsed ns
 (export/fn recheck [(session Session) (decision retry/Decision) (since i64/T) (elapsed i64/T)] retry/Decision
   (match decision
     ((Wait _ pending)
@@ -174,6 +193,7 @@
     (_ (trap))))
 
 ; Reports the requested delay in nanoseconds, zero for ready or minus one for stop.
+; @returns-unit ns
 (export/fn delay [(decision retry/Decision)] i64/T
   (match decision
     ((Wait left _) (duration/nanoseconds left))

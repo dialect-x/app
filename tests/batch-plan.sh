@@ -6,6 +6,25 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
 dx test app/batch-plan.test.dx
+
+# The wrong clock unit still fits i64, so check the actual declared units on the public boundary.
+check_clock() {
+  dx lint --workspace . --rule unit --deny-warnings --stdin-file app/budget-left.dx <<DX
+(import supervise :as batch)
+(import std/duration)
+
+(fn budget-left [(session batch/Session) (elapsed duration/T)] i64/T
+  (batch/remaining session (duration/$1 elapsed)))
+DX
+}
+status=0
+check_clock milliseconds >"$work/wrong" || status=$?
+[[ $status == 3 ]]
+grep -Fq 'warning [unit-mismatch] Result in ms' "$work/wrong"
+grep -Fq 'expecting ns' "$work/wrong"
+check_clock nanoseconds >"$work/right"
+grep -Fq 'unit checked 1, unknown inputs 0' "$work/right"
+
 dx run app/batch-plan.dx --limit 2 --budget 30 10 100 100 1 >"$work/plan"
 printf '%s\n' 'finished 0 10' 'stopped 0 30' 'stopped 10 30' queued | cmp - "$work/plan"
 dx build app/batch-plan.dx -o "$work/plan.wasm"

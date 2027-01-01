@@ -43,12 +43,15 @@ Earlier generators report a difference when comparing the checked-in adapters.
 
 ```sh
 dx fmt --check .
-dx lint --workspace . --deny-warnings app
+dx lint --workspace . --rule all --deny-warnings app
 dx test
 dx test --workspace . app/outline/api.dx
 dx test --workspace . app/chart/sample.dx app/chart/plot.dx app/chart/view.dx
 bash tests/project.sh
 ```
+
+The lint step includes the [supervisor's clock units](app/README.md#supervise-asynchronous-jobs).
+Use `bash tests/batch-plan.sh` to check that milliseconds passed to a nanosecond timer produce a warning.
 
 Run a host check independently with `bash tests/line-count.sh` or `bash tests/json-directory.sh`.
 The [full check](tests/check.sh) runs with `bash tests/check.sh` and also needs Python 3 for independent comparisons and Node.js 26 for the [supervisor host](app/supervise.mjs).
